@@ -1,0 +1,97 @@
+@model IEnumerable<MembershipViewModel>
+@{
+    ViewData["Title"] = "Memberships";
+}
+@if (TempData["SuccessMessage"] is not null || TempData["ErrorMessage"] is not null)
+{
+    <div class="toasts" role="status" aria-live="polite">
+        @if (TempData["SuccessMessage"] is not null)
+        {
+            <div class="toast-r"><i class="bi bi-check-circle-fill"></i><span>@TempData["SuccessMessage"]</span><button type="button" aria-label="Close">&times;</button></div>
+        }
+        @if (TempData["ErrorMessage"] is not null)
+        {
+            <div class="toast-r error"><i class="bi bi-exclamation-circle-fill"></i><span>@TempData["ErrorMessage"]</span><button type="button" aria-label="Close">&times;</button></div>
+        }
+    </div>
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Memberships</h1>
+        <p class="page-sub">Which member is on which plan, and until when.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn-r btn-primary-r" asp-action="Create"><i class="bi bi-plus-lg"></i> New membership</a>
+    </div>
+</div>
+
+<div class="card-r">
+    @if (!Model.Any())
+    {
+        <div class="empty">
+            <div class="empty-icon"><i class="bi bi-card-checklist"></i></div>
+            <h3>No memberships yet</h3>
+            <p>Give a member a plan to see it here.</p>
+            <a class="btn-r btn-primary-r" asp-action="Create"><i class="bi bi-plus-lg"></i> New membership</a>
+        </div>
+    }
+    else
+    {
+        <div class="toolbar">
+            <div class="search">
+                <i class="bi bi-search"></i>
+                <input type="search" placeholder="Search by member or plan" data-search="#memberships-body" aria-label="Search memberships" />
+            </div>
+            <div class="tabs" data-tabs="#memberships-body">
+                <button type="button" class="active" data-filter="All">All</button>
+                <button type="button" data-filter="Active">Active</button>
+                <button type="button" data-filter="Expired">Expired</button>
+            </div>
+            <span class="count-pill">@Model.Count() memberships</span>
+        </div>
+        <div class="table-wrap">
+            <table class="table-r">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Plan</th>
+                        <th>Starts</th>
+                        <th>Ends</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="memberships-body">
+                    @foreach (var membership in Model)
+                    {
+                        <tr data-search-item data-status="@membership.Status">
+                            <td>
+                                <div class="person">
+                                    <img class="avatar" src="~/images/default-avatar.png" alt="" />
+                                    <div>
+                                        <span class="person-name">@membership.MemberName</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@membership.PlanName</td>
+                            <td>@membership.StartDate</td>
+                            <td>@membership.EndDate</td>
+                            <td>
+                                <span class="badge-r @(membership.Status == "Active" ? "badge-ok" : "badge-mute")">@membership.Status</span>
+                            </td>
+                            <td class="actions">
+                                @if (membership.Status == "Active")
+                                {
+                                    <form asp-action="Cancel" asp-route-id="@membership.Id" method="post" style="display:inline" data-confirm="Cancel @membership.MemberName's @membership.PlanName membership?">
+                                        <button type="submit" class="btn-r btn-soft-danger btn-sm-r"><i class="bi bi-x-circle"></i> Cancel</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

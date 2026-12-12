@@ -1,0 +1,145 @@
+@model AnalyticsViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var total = Math.Max(Model.TotalSessions, 1);
+    var upcomingPct = Model.UpcomingSessions * 100.0 / total;
+    var ongoingPct = Model.OngoingSessions * 100.0 / total;
+    var completedPct = Model.CompletedSessions * 100.0 / total;
+    var invariant = System.Globalization.CultureInfo.InvariantCulture;
+    var upcomingWidth = upcomingPct.ToString("0.##", invariant);
+    var ongoingWidth = ongoingPct.ToString("0.##", invariant);
+    var completedWidth = completedPct.ToString("0.##", invariant);
+}
+
+<div class="hero">
+    <div>
+        <h1>Welcome back, @User.Identity?.Name</h1>
+        <p>@Model.ActiveMemberships active memberships and @Model.UpcomingSessions upcoming sessions right now.</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn-r light" asp-controller="Membership" asp-action="Create"><i class="bi bi-card-checklist"></i> New membership</a>
+        <a class="btn-r glass" asp-controller="Session" asp-action="Create"><i class="bi bi-calendar-plus"></i> New session</a>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="card-r kpi">
+        <div class="kpi-icon"><i class="bi bi-people"></i></div>
+        <div>
+            <div class="kpi-value">@Model.TotalMembers</div>
+            <div class="kpi-label">Total members</div>
+        </div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon ok"><i class="bi bi-card-checklist"></i></div>
+        <div>
+            <div class="kpi-value">@Model.ActiveMemberships</div>
+            <div class="kpi-label">Active memberships</div>
+        </div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon warn"><i class="bi bi-hourglass-split"></i></div>
+        <div>
+            <div class="kpi-value">@Model.ExpiringSoonMemberships</div>
+            <div class="kpi-label">Expiring within 7 days</div>
+        </div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon mute"><i class="bi bi-person-x"></i></div>
+        <div>
+            <div class="kpi-value">@Model.MembersWithoutActiveMembership</div>
+            <div class="kpi-label">Members without a plan</div>
+        </div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon"><i class="bi bi-person-badge"></i></div>
+        <div>
+            <div class="kpi-value">@Model.TotalTrainers</div>
+            <div class="kpi-label">Trainers</div>
+        </div>
+    </div>
+    <div class="card-r kpi">
+        <div class="kpi-icon info"><i class="bi bi-calendar-week"></i></div>
+        <div>
+            <div class="kpi-value">@Model.UpcomingSessions</div>
+            <div class="kpi-label">Upcoming sessions</div>
+        </div>
+    </div>
+</div>
+
+<div class="split">
+    <div class="card-r card-pad">
+        <h2 class="plan-name">Next sessions</h2>
+        @if (!Model.NextSessions.Any())
+        {
+            <div class="empty">
+                <div class="empty-icon"><i class="bi bi-calendar-week"></i></div>
+                <h3>Nothing scheduled</h3>
+                <p>Upcoming sessions will show up here.</p>
+            </div>
+        }
+        else
+        {
+            <div class="session-list" style="margin-top:14px">
+                @foreach (var session in Model.NextSessions)
+                {
+                    <a class="session-row" asp-controller="Session" asp-action="Details" asp-route-id="@session.Id" style="border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit">
+                        <div class="date-block">
+                            <div class="d">@session.Day</div>
+                            <div class="m">@session.Month</div>
+                        </div>
+                        <div>
+                            <h3 class="session-title">@session.Description</h3>
+                            <div class="session-meta">
+                                <span><i class="bi bi-person-badge"></i>@session.TrainerName</span>
+                                <span><i class="bi bi-clock"></i>@session.Time</span>
+                            </div>
+                        </div>
+                        <div class="session-side"><span class="muted">@session.Capacity seats</span></div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+
+    <div style="display:grid;gap:18px;align-content:start">
+        <div class="card-r card-pad">
+            <h2 class="plan-name">Member coverage</h2>
+            <div style="display:flex;align-items:center;gap:22px;margin-top:14px">
+                <div class="ring" style="--p:@Model.CoveragePercent">
+                    <div class="ring-inner">
+                        <div>
+                            <strong>@Model.CoveragePercent%</strong>
+                            <span>covered</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="plan-desc" style="margin:0">@Model.MembersWithActiveMembership of @Model.TotalMembers members have an active membership.</p>
+            </div>
+        </div>
+
+        <div class="card-r card-pad">
+            <h2 class="plan-name">Sessions by status</h2>
+            <div class="stack-bar" style="margin-top:14px">
+                <span style="width:@(upcomingWidth)%;background:var(--info)"></span>
+                <span style="width:@(ongoingWidth)%;background:var(--warn)"></span>
+                <span style="width:@(completedWidth)%;background:var(--mute)"></span>
+            </div>
+            <div class="legend">
+                <div class="legend-row"><span class="dot" style="background:var(--info)"></span>Upcoming<b>@Model.UpcomingSessions</b></div>
+                <div class="legend-row"><span class="dot" style="background:var(--warn)"></span>Ongoing<b>@Model.OngoingSessions</b></div>
+                <div class="legend-row"><span class="dot" style="background:var(--mute)"></span>Completed<b>@Model.CompletedSessions</b></div>
+            </div>
+        </div>
+
+        <div class="card-r card-pad">
+            <h2 class="plan-name">Quick actions</h2>
+            <div class="quick" style="margin-top:14px">
+                <a asp-controller="Member" asp-action="Create"><i class="bi bi-person-plus"></i> Add member</a>
+                <a asp-controller="Trainer" asp-action="Create"><i class="bi bi-person-badge"></i> Add trainer</a>
+                <a asp-controller="Membership" asp-action="Create"><i class="bi bi-card-checklist"></i> New membership</a>
+                <a asp-controller="Session" asp-action="Create"><i class="bi bi-calendar-plus"></i> New session</a>
+            </div>
+        </div>
+    </div>
+</div>

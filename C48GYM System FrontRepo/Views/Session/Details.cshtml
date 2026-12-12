@@ -1,0 +1,35 @@
+@model SessionDetailsViewModel
+@{
+    ViewData["Title"] = "Session details";
+    var badge = Model.Status switch
+    {
+        "Upcoming" => "badge-info",
+        "Ongoing" => "badge-warn",
+        _ => "badge-mute"
+    };
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">@Model.Description</h1>
+        <p class="page-sub">Run by @Model.TrainerName</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn-r btn-outline-r" asp-action="Index"><i class="bi bi-arrow-left"></i> Back</a>
+        @if (Model.Status == "Upcoming")
+        {
+            <a class="btn-r btn-primary-r" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil"></i> Edit</a>
+        }
+    </div>
+</div>
+
+<div class="card-r">
+    <div class="card-head"><h2>Session info</h2><span class="badge-r @badge">@Model.Status</span></div>
+    <div class="info-grid" style="margin-top:-1px">
+        <div class="info-item"><div class="info-label">Trainer</div><div class="info-value">@Model.TrainerName</div></div>
+        <div class="info-item"><div class="info-label">Capacity</div><div class="info-value">@Model.Capacity seats</div></div>
+        <div class="info-item"><div class="info-label">Starts</div><div class="info-value">@Model.StartDate</div></div>
+        <div class="info-item"><div class="info-label">Ends</div><div class="info-value">@Model.EndDate</div></div>
+        <div class="info-item" style="grid-column:1/-1;border-right:0"><div class="info-label">Duration</div><div class="info-value">@Model.Duration</div></div>
+    </div>
+</div>

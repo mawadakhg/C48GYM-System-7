@@ -1,0 +1,53 @@
+@model CreateMembershipViewModel
+@{
+    ViewData["Title"] = "New membership";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">New membership</h1>
+        <p class="page-sub">Assign a plan to a member. The end date is calculated from the plan duration.</p>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" class="card-r form-card">
+    <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+
+    @if (!Model.Members.Any())
+    {
+        <div class="callout" style="margin-bottom:18px">
+            <i class="bi bi-info-circle"></i>
+            <div><strong>No eligible members.</strong> Every member already has an active membership, or no members are registered yet.</div>
+        </div>
+    }
+
+    <div class="form-section">
+        <h2 class="form-section-title">Membership details</h2>
+        <p class="form-section-hint">A member can only have one active membership at a time, and only active plans can be assigned.</p>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="MemberId"></label>
+                <select asp-for="MemberId" asp-items="Model.Members" class="input-r">
+                    <option value="">Select a member</option>
+                </select>
+                <span asp-validation-for="MemberId" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="PlanId"></label>
+                <select asp-for="PlanId" asp-items="Model.Plans" class="input-r">
+                    <option value="">Select a plan</option>
+                </select>
+                <span asp-validation-for="PlanId" class="field-error"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a class="btn-r btn-ghost-r" asp-action="Index">Cancel</a>
+        <button type="submit" class="btn-r btn-primary-r"><i class="bi bi-check2"></i> Save membership</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

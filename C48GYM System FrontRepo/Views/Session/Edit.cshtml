@@ -1,0 +1,66 @@
+@model UpdateSessionViewModel
+@{
+    ViewData["Title"] = "Edit session";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Edit session</h1>
+        <p class="page-sub">Only upcoming sessions can be edited.</p>
+    </div>
+</div>
+
+<form asp-action="Edit" method="post" class="card-r form-card">
+    <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+
+    @if (!Model.Trainers.Any())
+    {
+        <div class="callout" style="margin-bottom:18px">
+            <i class="bi bi-info-circle"></i>
+            <div><strong>No trainers yet.</strong> Add a trainer first, then come back to schedule the session.</div>
+        </div>
+    }
+
+    <div class="form-section">
+        <h2 class="form-section-title">Session details</h2>
+        <p class="form-section-hint">The start date must be in the future, the end date after it, and capacity between 1 and 25.</p>
+        <div class="form-grid">
+            <div class="field full">
+                <label asp-for="Description"></label>
+                <input asp-for="Description" class="input-r" placeholder="e.g. Morning yoga flow" />
+                <span asp-validation-for="Description" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="TrainerId"></label>
+                <select asp-for="TrainerId" asp-items="Model.Trainers" class="input-r">
+                    <option value="">Select a trainer</option>
+                </select>
+                <span asp-validation-for="TrainerId" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Capacity"></label>
+                <input asp-for="Capacity" type="number" class="input-r" min="1" max="25" />
+                <span asp-validation-for="Capacity" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="StartDate"></label>
+                <input asp-for="StartDate" type="datetime-local" class="input-r" />
+                <span asp-validation-for="StartDate" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="EndDate"></label>
+                <input asp-for="EndDate" type="datetime-local" class="input-r" />
+                <span asp-validation-for="EndDate" class="field-error"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a class="btn-r btn-ghost-r" asp-action="Index">Cancel</a>
+        <button type="submit" class="btn-r btn-primary-r"><i class="bi bi-check2"></i> Save changes</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
